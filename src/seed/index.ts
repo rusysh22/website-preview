@@ -1,6 +1,6 @@
 /**
  * Seeds the CMS with preview content.
- * Run with: npm run seed   (add -- --fresh to wipe catalogue data first)
+ * Run with: npm run seed   (set SEED_FRESH=1 to wipe catalogue data and photos first)
  */
 import path from 'path'
 import fs from 'fs'
@@ -24,11 +24,15 @@ const ALT: Record<string, string> = {
 
 async function run() {
   const payload = await getPayload({ config })
-  const fresh = process.argv.includes('--fresh')
+  // `payload run` does not forward CLI flags, so SEED_FRESH=1 is the reliable switch.
+  const fresh = process.argv.includes('--fresh') || process.env.SEED_FRESH === '1'
 
   if (fresh) {
     for (const c of ['products', 'categories', 'experiences', 'enterprises', 'media'] as const) {
-      await payload.delete({ collection: c, where: { id: { exists: true } } })
+      // Bulk delete works in batches, so repeat until the collection is empty.
+      while ((await payload.count({ collection: c })).totalDocs > 0) {
+        await payload.delete({ collection: c, where: { id: { exists: true } }, overrideAccess: true })
+      }
     }
     payload.logger.info('Cleared catalogue collections')
   }
