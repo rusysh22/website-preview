@@ -16,9 +16,11 @@
     "seed": "cross-env NODE_OPTIONS=--no-deprecation payload run src/seed/index.ts"
   },
   "dependencies": {
+    "@payloadcms/db-postgres": "^3.94.2",
     "@payloadcms/db-sqlite": "3.94.2",
     "@payloadcms/next": "3.94.2",
     "@payloadcms/richtext-lexical": "3.94.2",
+    "@payloadcms/storage-vercel-blob": "^3.94.2",
     "@payloadcms/ui": "3.94.2",
     "@tailwindcss/postcss": "^4.3.5",
     "clsx": "^2.1.1",

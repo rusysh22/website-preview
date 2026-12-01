@@ -1,4 +1,6 @@
+import { postgresAdapter } from '@payloadcms/db-postgres'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
+import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -16,6 +18,18 @@ import { BusinessPage, HomePage, SiteSettings, StoryPage } from './globals'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
+
+// Local preview: SQLite file + /media folder. On Vercel: Postgres (e.g. Neon) + Vercel Blob,
+// picked automatically from the environment variables.
+const databaseUrl = process.env.DATABASE_URL || 'file:./muntigunung.db'
+const usePostgres = /^postgres(ql)?:\/\//.test(databaseUrl)
+const blobToken = process.env.BLOB_READ_WRITE_TOKEN
+
+if (process.env.VERCEL && !usePostgres) {
+  throw new Error(
+    'DATABASE_URL must be a Postgres connection string on Vercel (SQLite files cannot be used there). See README → Deploy to Vercel.',
+  )
+}
 
 export default buildConfig({
   admin: {
@@ -42,11 +56,17 @@ export default buildConfig({
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  db: sqliteAdapter({
-    client: {
-      url: process.env.DATABASE_URL || 'file:./muntigunung.db',
-    },
-  }),
+  db: usePostgres
+    ? postgresAdapter({ pool: { connectionString: databaseUrl } })
+    : sqliteAdapter({ client: { url: databaseUrl } }),
   sharp,
-  plugins: [],
+  plugins: [
+    vercelBlobStorage({
+      enabled: Boolean(blobToken),
+      token: blobToken,
+      collections: { media: { disablePayloadAccessControl: true } },
+      // Admin uploads go straight from the browser to Blob (Vercel functions cap request bodies at 4.5 MB).
+      clientUploads: true,
+    }),
+  ],
 })

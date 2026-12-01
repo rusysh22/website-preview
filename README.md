@@ -48,11 +48,26 @@ items below MOQ), plus a confirmation to the buyer. References: `MG-YYMMDD-XXXX`
 `MC-…` (contact). Recipient = `INQUIRY_TO_<TEAM>` env var if set, otherwise the enterprise's *Inquiry email* in the
 CMS. Anti-spam: honeypot field + simple per-IP rate limit.
 
-## Production (Vercel)
+## Deploy to Vercel
 
-SQLite files and local `/media` uploads don't persist on Vercel. Before going live:
+Locally the app uses SQLite + the `/media` folder. On Vercel it switches automatically to **Postgres** (when
+`DATABASE_URL` starts with `postgres://`) and **Vercel Blob** (when `BLOB_READ_WRITE_TOKEN` is set).
 
-1. Database → Postgres (e.g. Neon/Vercel Postgres): `npm i @payloadcms/db-postgres`, swap `sqliteAdapter` for
-   `postgresAdapter` in `src/payload.config.ts`, set `DATABASE_URL`.
-2. Media → `@payloadcms/storage-vercel-blob` (or S3/R2) so uploaded images persist.
-3. Set env vars from `.env.example` in Vercel, then run the seed once against the production DB.
+1. Vercel project → **Storage** → create a **Neon (Postgres)** database and connect it to the project
+   (adds `DATABASE_URL`). Create a **Blob** store and connect it too (adds `BLOB_READ_WRITE_TOKEN`).
+   **Supabase instead of Neon:** Supabase → Connect → use the **Transaction pooler** string (port 6543) as
+   `DATABASE_URL` on Vercel and the **Session pooler** string (port 5432) for `npm run seed`. Don't use the
+   "Direct connection" (IPv6 only). URL-encode special characters in the password. `vercel.json` pins functions
+   to `bom1` (Mumbai) to sit next to the database; change it if the database is in another region.
+2. Project → Settings → Environment Variables: add `PAYLOAD_SECRET` (long random string) and
+   `NEXT_PUBLIC_SITE_URL` (the site URL). Optional: `RESEND_API_KEY`, `INQUIRY_*`.
+3. Fill the production database once from your computer (creates tables, uploads photos to Blob, creates admin):
+
+   ```powershell
+   $env:DATABASE_URL="postgres://…"          # from Vercel → Storage → Neon → .env.local tab
+   $env:BLOB_READ_WRITE_TOKEN="vercel_blob_rw_…"
+   npm run seed
+   ```
+
+   Run the same command again after changing collections/fields, so the database tables are updated.
+4. Redeploy on Vercel.
