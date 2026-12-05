@@ -8,7 +8,7 @@ with an admin panel to manage all content. Prices are never shown: buyers build 
 - **Payload CMS 3** runs inside the same Next.js app → admin panel at **`/admin`**
 - **SQLite** for the local preview (switch to Postgres for production, see below)
 - Quote List state: Zustand + localStorage · forms validated with Zod on the server
-- Email via **Resend** (optional; without an API key emails are logged to the console)
+- Email via **SMTP** (e.g. Gmail app password) or **Resend** (optional; without either, emails are logged to the console). The delivery result of every email is saved in the inquiry's *Internal notes* in `/admin`
 
 ## Run locally
 
@@ -60,7 +60,7 @@ Locally the app uses SQLite + the `/media` folder. On Vercel it switches automat
    "Direct connection" (IPv6 only). URL-encode special characters in the password. `vercel.json` pins functions
    to `bom1` (Mumbai) to sit next to the database; change it if the database is in another region.
 2. Project → Settings → Environment Variables: add `PAYLOAD_SECRET` (long random string) and
-   `NEXT_PUBLIC_SITE_URL` (the site URL). Optional: `RESEND_API_KEY`, `INQUIRY_*`.
+   `NEXT_PUBLIC_SITE_URL` (the site URL). Optional: `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASS` or `RESEND_API_KEY`, and `INQUIRY_*` (see `.env.example`).
 3. Fill the production database once from your computer (creates tables, uploads photos to Blob, creates admin):
 
    ```powershell

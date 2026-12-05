@@ -2,7 +2,7 @@
 
 import { headers } from 'next/headers'
 import { getPayloadClient } from '@/lib/catalog'
-import { detailsTable, itemsTable, layout, sendMail, esc } from '@/lib/email'
+import { deliveryLog, detailsTable, itemsTable, layout, sendMail, esc, type MailResult } from '@/lib/email'
 import {
   contactSchema,
   flattenErrors,
@@ -29,6 +29,18 @@ function reference(prefix: 'MG' | 'ML' | 'MC') {
   const ymd = `${String(d.getFullYear()).slice(2)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`
   const rand = Math.random().toString(36).slice(2, 6).toUpperCase()
   return `${prefix}-${ymd}-${rand}`
+}
+
+type Delivery = { label: string; result: MailResult }
+
+/** Writes the per-email delivery result into the inquiry's internal notes, so the team can see it in /admin. */
+async function recordDelivery(id: number | string, deliveries: Delivery[]) {
+  try {
+    const payload = await getPayloadClient()
+    await payload.update({ collection: 'inquiries', id, overrideAccess: true, data: { internalNotes: deliveryLog(deliveries) } })
+  } catch (err) {
+    console.error('[inquiry] could not record email delivery', err)
+  }
 }
 
 const envFor: Record<string, string | undefined> = {
@@ -90,7 +102,7 @@ export async function submitQuote(input: QuoteInput): Promise<FormState> {
   const ref = reference('MG')
   const routed = [...groups.values()].map((g) => ({ name: g[0].enterpriseName, count: g.length }))
 
-  await payload.create({
+  const created = await payload.create({
     collection: 'inquiries',
     overrideAccess: true,
     data: {
@@ -120,9 +132,10 @@ export async function submitQuote(input: QuoteInput): Promise<FormState> {
   })
 
   // One email per team, with only that team's items
+  const deliveries: Delivery[] = []
   for (const [slug, g] of groups) {
     const to = envFor[slug] || process.env.INQUIRY_TO_GENERAL || g[0].inquiryEmail
-    await sendMail({
+    const result = await sendMail({
       to: [to],
       replyTo: data.email,
       subject: `Quote request ${ref} · ${g[0].enterpriseName} · ${data.company || data.name}`,
@@ -133,10 +146,11 @@ export async function submitQuote(input: QuoteInput): Promise<FormState> {
          ${groups.size > 1 ? `<p style="font-size:12px;color:#6B5B57">This request also included items for: ${esc(routed.filter((r) => r.name !== g[0].enterpriseName).map((r) => r.name).join(', '))}.</p>` : ''}`,
       ),
     })
+    deliveries.push({ label: `${g[0].enterpriseName} team (${g.length} item${g.length === 1 ? '' : 's'})`, result })
   }
 
   // Confirmation to buyer
-  await sendMail({
+  const buyerResult = await sendMail({
     to: [data.email],
     subject: `We received your quote request ${ref}`,
     html: layout(
@@ -145,6 +159,8 @@ export async function submitQuote(input: QuoteInput): Promise<FormState> {
        <p>Your reference: <b>${ref}</b></p>${itemsTable(lines)}`,
     ),
   })
+  deliveries.push({ label: 'Buyer confirmation', result: buyerResult })
+  await recordDelivery(created.id, deliveries)
 
   return { ok: true, reference: ref, routed }
 }
@@ -160,7 +176,7 @@ export async function submitTrekInquiry(_prev: FormState, formData: FormData): P
   const ref = reference('ML')
   const lelana = (await payload.find({ collection: 'enterprises', where: { slug: { equals: 'lelana' } }, limit: 1 })).docs[0]
 
-  await payload.create({
+  const created = await payload.create({
     collection: 'inquiries',
     overrideAccess: true,
     data: {
@@ -190,13 +206,13 @@ export async function submitTrekInquiry(_prev: FormState, formData: FormData): P
     ['Country', d.country],
     ['Notes', d.notes],
   ])
-  await sendMail({
+  const teamResult = await sendMail({
     to: [envFor.lelana || process.env.INQUIRY_TO_GENERAL || lelana?.inquiryEmail || ''],
     replyTo: d.email,
     subject: `Trek inquiry ${ref} · ${d.experience} · ${d.date} · ${d.groupSize} pax`,
     html: layout('New group trek inquiry', `<p>Reference <b>${ref}</b></p>${rows}`),
   })
-  await sendMail({
+  const guestResult = await sendMail({
     to: [d.email],
     subject: `Your trek inquiry ${ref}`,
     html: layout(
@@ -204,6 +220,10 @@ export async function submitTrekInquiry(_prev: FormState, formData: FormData): P
       `<p>The Munti Lelana team will confirm availability and your pickup time shortly.</p>${rows}`,
     ),
   })
+  await recordDelivery(created.id, [
+    { label: 'Munti Lelana team', result: teamResult },
+    { label: 'Guest confirmation', result: guestResult },
+  ])
   return { ok: true, reference: ref }
 }
 
@@ -217,7 +237,7 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
   const payload = await getPayloadClient()
   const e = (await payload.find({ collection: 'enterprises', where: { slug: { equals: d.topic } }, limit: 1 })).docs[0]
   const ref = reference('MC')
-  await payload.create({
+  const created = await payload.create({
     collection: 'inquiries',
     overrideAccess: true,
     data: {
@@ -233,7 +253,7 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
       notes: d.notes,
     },
   })
-  await sendMail({
+  const result = await sendMail({
     to: [envFor[d.topic] || process.env.INQUIRY_TO_GENERAL || e?.inquiryEmail || ''],
     replyTo: d.email,
     subject: `Website message ${ref} · ${e?.name || d.topic}`,
@@ -249,5 +269,6 @@ export async function submitContact(_prev: FormState, formData: FormData): Promi
       ]),
     ),
   })
+  await recordDelivery(created.id, [{ label: `${e?.name || 'General'} team`, result }])
   return { ok: true, reference: ref, routed: [{ name: e?.name || 'Muntigunung', count: 1 }] }
 }
