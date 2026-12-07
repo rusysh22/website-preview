@@ -145,25 +145,40 @@ export interface UserAuthOperations {
  */
 export interface Product {
   id: number;
+  /**
+   * Shown as the title on the website.
+   */
   name: string;
   /**
-   * Product code from the price list, e.g. SC21B
+   * Code from the price list, e.g. SC21B.
    */
   code: string;
   /**
    * One or two sentences shown on product cards.
    */
   shortDescription: string;
+  /**
+   * Longer story shown on the product page.
+   */
   description?: string | null;
+  /**
+   * e.g. Organic cotton, natural dye.
+   */
   material?: string | null;
+  /**
+   * e.g. 200 × 110 cm.
+   */
   size?: string | null;
   /**
-   * e.g. 2–3 weeks for 20–50 pcs
+   * e.g. 2–3 weeks for 20–50 pcs.
    */
   leadTime?: string | null;
+  /**
+   * How to wash or store it.
+   */
   care?: string | null;
   /**
-   * The first image is used as the main image. The second shows on hover.
+   * Drag to reorder. The first photo is used as the main image.
    */
   images: (number | Media)[];
   /**
@@ -171,9 +186,12 @@ export interface Product {
    */
   variants?:
     | {
+        /**
+         * e.g. Indigo, Natural.
+         */
         label: string;
         /**
-         * Optional hex colour, e.g. #1F2A4F
+         * Optional colour dot, e.g. #1F2A4F.
          */
         swatch?: string | null;
         /**
@@ -183,8 +201,14 @@ export interface Product {
         id?: string | null;
       }[]
     | null;
+  /**
+   * e.g. With fringe, Without fringe.
+   */
   finishes?:
     | {
+        /**
+         * Name of the finish.
+         */
         label: string;
         id?: string | null;
       }[]
@@ -193,33 +217,59 @@ export interface Product {
    * Leave empty if not confirmed yet.
    */
   moqQty?: number | null;
+  /**
+   * e.g. pcs, packs, kg.
+   */
   unit: string;
   /**
-   * Generated from the name if left empty.
+   * Last part of the product link. Filled from the name if left empty.
    */
   slug: string;
+  /**
+   * Hidden products stay saved but are not on the website.
+   */
   status: 'published' | 'hidden';
+  /**
+   * Which team makes this product.
+   */
   enterprise: number | Enterprise;
+  /**
+   * Used for shop filters.
+   */
   category: number | Category;
+  /**
+   * Shown in the home page carousel.
+   */
   featured?: boolean | null;
+  /**
+   * Adds a “New” label to the card.
+   */
   isNew?: boolean | null;
+  /**
+   * Business types this product suits.
+   */
   forBusiness?: ('hotels' | 'gifts' | 'retail' | 'custom')[] | null;
   /**
-   * Extra search keywords
+   * Extra words buyers might search for.
    */
   tags?: string[] | null;
+  /**
+   * Lower numbers come first.
+   */
   order?: number | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Every photo used on the website.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
 export interface Media {
   id: number;
   /**
-   * Describe the image for screen readers and search engines.
+   * Describe the photo in a few words, for search engines and screen readers.
    */
   alt: string;
   updatedAt: string;
@@ -268,33 +318,50 @@ export interface Media {
  */
 export interface Enterprise {
   id: number;
+  /**
+   * e.g. Munti Batik.
+   */
   name: string;
   /**
-   * Used in the URL, e.g. /shop/batik
-   */
-  slug: string;
-  /**
-   * Short label, e.g. Textiles
+   * One or two words, e.g. Textiles.
    */
   kind: string;
   /**
-   * Hex colour for badges and banners, e.g. #2E3F73
+   * One sentence under the name.
    */
-  accentColor: string;
-  order?: number | null;
-  type?: ('catalogue' | 'experiences') | null;
   tagline: string;
+  /**
+   * Paragraph about the team and its work.
+   */
   story?: string | null;
+  /**
+   * Large photo at the top of the enterprise page.
+   */
   heroImage?: (number | null) | Media;
+  /**
+   * Short points shown as chips.
+   */
   highlights?:
     | {
+        /**
+         * e.g. GOTS-certified cotton.
+         */
         text: string;
         id?: string | null;
       }[]
     | null;
+  /**
+   * How the products are made, step by step.
+   */
   process?:
     | {
+        /**
+         * Name of the step.
+         */
         title: string;
+        /**
+         * One or two sentences.
+         */
         text?: string | null;
         id?: string | null;
       }[]
@@ -303,24 +370,60 @@ export interface Enterprise {
    * Quote requests for this enterprise are sent here.
    */
   inquiryEmail?: string | null;
+  /**
+   * Team WhatsApp number.
+   */
   whatsapp?: string | null;
   /**
-   * e.g. “Munti Batik sales team”
+   * e.g. “Munti Batik sales team”.
    */
   teamName?: string | null;
+  /**
+   * Used in the link, e.g. /shop/batik.
+   */
+  slug: string;
+  /**
+   * Catalogue enterprises have products; Lelana has treks.
+   */
+  type?: ('catalogue' | 'experiences') | null;
+  /**
+   * Colour for badges and banners.
+   */
+  accentColor: string;
+  /**
+   * Lower numbers come first.
+   */
+  order?: number | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * Groups products inside each enterprise.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories".
  */
 export interface Category {
   id: number;
+  /**
+   * e.g. Hammocks, Snacks.
+   */
   name: string;
+  /**
+   * Filled from the name if left empty.
+   */
   slug: string;
+  /**
+   * Enterprise this category belongs to.
+   */
   enterprise: number | Enterprise;
+  /**
+   * Lower numbers come first.
+   */
   order?: number | null;
+  /**
+   * Shown on the “Shop by category” tiles.
+   */
   image?: (number | null) | Media;
   updatedAt: string;
   createdAt: string;
@@ -333,36 +436,78 @@ export interface Category {
  */
 export interface Experience {
   id: number;
-  name: string;
-  slug: string;
   /**
-   * e.g. Moderate
+   * e.g. Moderate trek.
+   */
+  name: string;
+  /**
+   * e.g. Moderate, Easy.
    */
   level?: string | null;
   /**
-   * e.g. Full day, about 10 hours
+   * e.g. Full day, about 10 hours.
    */
   duration?: string | null;
-  order?: number | null;
+  /**
+   * One or two sentences on the card.
+   */
   shortDescription: string;
+  /**
+   * Longer text on the treks page.
+   */
   description?: string | null;
-  image: number | Media;
-  gallery?: (number | Media)[] | null;
+  /**
+   * Smallest group accepted.
+   */
+  groupMin?: number | null;
+  /**
+   * Largest group accepted.
+   */
+  groupMax?: number | null;
+  /**
+   * Time and activity, in order.
+   */
   itinerary?:
     | {
+        /**
+         * e.g. 06:30.
+         */
         time: string;
+        /**
+         * What happens at this time.
+         */
         text: string;
         id?: string | null;
       }[]
     | null;
+  /**
+   * e.g. Hotel pickup, breakfast.
+   */
   includes?:
     | {
+        /**
+         * One included item.
+         */
         text: string;
         id?: string | null;
       }[]
     | null;
-  groupMin?: number | null;
-  groupMax?: number | null;
+  /**
+   * Shown on the trek card.
+   */
+  image: number | Media;
+  /**
+   * Extra photos on the treks page.
+   */
+  gallery?: (number | Media)[] | null;
+  /**
+   * Filled from the name if left empty.
+   */
+  slug: string;
+  /**
+   * Lower numbers come first.
+   */
+  order?: number | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -374,56 +519,139 @@ export interface Experience {
  */
 export interface Inquiry {
   id: number;
+  /**
+   * Number the buyer received, e.g. MG-261201-AB12.
+   */
   reference: string;
+  /**
+   * Which website form was used.
+   */
   type: 'quote' | 'trek' | 'contact';
+  /**
+   * Where this request is in the follow-up.
+   */
   status?: ('new' | 'in_progress' | 'quoted' | 'won' | 'closed') | null;
   /**
-   * Teams that received this request
+   * Teams that received this request by email.
    */
   routedTo?: string[] | null;
+  /**
+   * Name of the sender.
+   */
   name: string;
+  /**
+   * Company or hotel, if given.
+   */
   company?: string | null;
+  /**
+   * Reply to this address.
+   */
   email: string;
+  /**
+   * Phone number for WhatsApp, if given.
+   */
   whatsapp?: string | null;
+  /**
+   * Where the buyer is based.
+   */
   country?: string | null;
+  /**
+   * What the order is for.
+   */
   purpose?: string | null;
+  /**
+   * Date the buyer needs the goods.
+   */
   neededBy?: string | null;
+  /**
+   * What the buyer wrote.
+   */
   notes?: string | null;
   items?:
     | {
+        /**
+         * Team that makes it.
+         */
         enterprise?: string | null;
+        /**
+         * Product code.
+         */
         code?: string | null;
+        /**
+         * Product name.
+         */
         product?: string | null;
+        /**
+         * Chosen colour or option.
+         */
         variant?: string | null;
+        /**
+         * Chosen finish.
+         */
         finish?: string | null;
+        /**
+         * How many the buyer wants.
+         */
         qty?: number | null;
+        /**
+         * pcs, packs, kg…
+         */
         unit?: string | null;
+        /**
+         * Quantity is lower than the minimum order.
+         */
         belowMoq?: boolean | null;
         id?: string | null;
       }[]
     | null;
   trek?: {
+    /**
+     * Chosen trek or visit.
+     */
     experience?: string | null;
+    /**
+     * Date the group would like.
+     */
     date?: string | null;
+    /**
+     * Number of guests.
+     */
     groupSize?: number | null;
+    /**
+     * Where the group stays.
+     */
     pickupArea?: string | null;
+    /**
+     * Hotel name for pickup.
+     */
     hotel?: string | null;
   };
+  /**
+   * Topic chosen in the contact form.
+   */
   topic?: string | null;
   /**
-   * Only visible to the team.
+   * Only visible to the team, never to the buyer.
    */
   internalNotes?: string | null;
   updatedAt: string;
   createdAt: string;
 }
 /**
+ * People who can sign in to manage the website.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
 export interface User {
   id: number;
+  /**
+   * Shown in the Studio menu.
+   */
   name?: string | null;
+  /**
+   * Admins also manage team accounts and can delete requests.
+   */
   role?: ('admin' | 'editor') | null;
   updatedAt: string;
   createdAt: string;
@@ -600,11 +828,7 @@ export interface CategoriesSelect<T extends boolean = true> {
  */
 export interface EnterprisesSelect<T extends boolean = true> {
   name?: T;
-  slug?: T;
   kind?: T;
-  accentColor?: T;
-  order?: T;
-  type?: T;
   tagline?: T;
   story?: T;
   heroImage?: T;
@@ -624,6 +848,10 @@ export interface EnterprisesSelect<T extends boolean = true> {
   inquiryEmail?: T;
   whatsapp?: T;
   teamName?: T;
+  slug?: T;
+  type?: T;
+  accentColor?: T;
+  order?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -633,14 +861,12 @@ export interface EnterprisesSelect<T extends boolean = true> {
  */
 export interface ExperiencesSelect<T extends boolean = true> {
   name?: T;
-  slug?: T;
   level?: T;
   duration?: T;
-  order?: T;
   shortDescription?: T;
   description?: T;
-  image?: T;
-  gallery?: T;
+  groupMin?: T;
+  groupMax?: T;
   itinerary?:
     | T
     | {
@@ -654,8 +880,10 @@ export interface ExperiencesSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
-  groupMin?: T;
-  groupMax?: T;
+  image?: T;
+  gallery?: T;
+  slug?: T;
+  order?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -821,78 +1049,196 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Texts and photos on the home page.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home-page".
  */
 export interface HomePage {
   id: number;
+  /**
+   * Large title at the top.
+   */
   heroTitle: string;
+  /**
+   * Sentence under the headline.
+   */
   heroSubtitle?: string | null;
+  /**
+   * Large background photo.
+   */
   heroImage?: (number | null) | Media;
+  /**
+   * Title above the enterprise cards.
+   */
   enterprisesTitle?: string | null;
+  /**
+   * Sentence under that title.
+   */
   enterprisesText?: string | null;
+  /**
+   * Title above the featured products.
+   */
   featuredTitle?: string | null;
+  /**
+   * Title of the ordering steps.
+   */
   howTitle?: string | null;
+  /**
+   * Up to three steps.
+   */
   howSteps?:
     | {
+        /**
+         * Title of the step.
+         */
         title: string;
+        /**
+         * One or two sentences.
+         */
         text?: string | null;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Title of the impact section.
+   */
   impactTitle?: string | null;
+  /**
+   * Paragraph in the impact section.
+   */
   impactText?: string | null;
+  /**
+   * Photo next to the impact text.
+   */
   impactImage?: (number | null) | Media;
+  /**
+   * Title of the treks banner.
+   */
   lelanaTitle?: string | null;
+  /**
+   * Text in the treks banner.
+   */
   lelanaText?: string | null;
+  /**
+   * Background of the treks banner.
+   */
   lelanaImage?: (number | null) | Media;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
+ * Texts of the Impact and About pages.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "story-page".
  */
 export interface StoryPage {
   id: number;
+  /**
+   * Title of the Impact page.
+   */
   impactTitle: string;
+  /**
+   * Opening paragraph.
+   */
   impactIntro?: string | null;
+  /**
+   * Photo at the top of the page.
+   */
   impactImage?: (number | null) | Media;
+  /**
+   * Key moments, oldest first.
+   */
   timeline?:
     | {
+        /**
+         * e.g. 2004.
+         */
         year: string;
+        /**
+         * Short title of the milestone.
+         */
         title: string;
+        /**
+         * What happened.
+         */
         text?: string | null;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Community programs with a photo.
+   */
   programs?:
     | {
+        /**
+         * Title of the program.
+         */
         title: string;
+        /**
+         * One or two sentences.
+         */
         text?: string | null;
+        /**
+         * Photo of the program.
+         */
         image?: (number | null) | Media;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Title of the About page.
+   */
   aboutTitle: string;
+  /**
+   * Large opening sentence.
+   */
   aboutLead?: string | null;
+  /**
+   * Body text, one block per paragraph.
+   */
   aboutBody?:
     | {
+        /**
+         * One paragraph.
+         */
         text: string;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Photo on the About page.
+   */
   aboutImage?: (number | null) | Media;
+  /**
+   * Highlighted quote.
+   */
   quote?: string | null;
+  /**
+   * What the community stands for.
+   */
   values?:
     | {
+        /**
+         * Title of the value.
+         */
         title: string;
+        /**
+         * One or two sentences.
+         */
         text?: string | null;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Program partner names.
+   */
   partners?:
     | {
+        /**
+         * Partner name.
+         */
         name: string;
         id?: string | null;
       }[]
@@ -901,24 +1247,50 @@ export interface StoryPage {
   createdAt?: string | null;
 }
 /**
+ * The B2B page with solutions and starter sets.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "business-page".
  */
 export interface BusinessPage {
   id: number;
+  /**
+   * Title of the page.
+   */
   title: string;
+  /**
+   * Paragraph under the title.
+   */
   intro?: string | null;
+  /**
+   * One tab per business type.
+   */
   solutions?:
     | {
+        /**
+         * e.g. Hotels & resorts.
+         */
         title: string;
         /**
-         * Short id, e.g. hotels
+         * One word without spaces, e.g. hotels.
          */
         key: string;
+        /**
+         * What you offer this business type.
+         */
         description?: string | null;
+        /**
+         * Photo for this solution.
+         */
         image?: (number | null) | Media;
+        /**
+         * Short selling points.
+         */
         bullets?:
           | {
+              /**
+               * One line of text.
+               */
               text: string;
               id?: string | null;
             }[]
@@ -934,6 +1306,8 @@ export interface BusinessPage {
   createdAt?: string | null;
 }
 /**
+ * Contact details and texts used on every page.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
  */
@@ -944,23 +1318,53 @@ export interface SiteSetting {
    */
   announcement?: string | null;
   /**
-   * Scrolling strip under the hero.
+   * Strip that scrolls under the home page hero.
    */
   ticker?:
     | {
+        /**
+         * One line of text.
+         */
         text: string;
         id?: string | null;
       }[]
     | null;
+  /**
+   * Short paragraph in the footer.
+   */
   footerBlurb?: string | null;
+  /**
+   * Shown on the contact page.
+   */
   generalEmail?: string | null;
+  /**
+   * Main phone number.
+   */
   generalPhone?: string | null;
+  /**
+   * Where products are made.
+   */
   productionAddress?: string | null;
+  /**
+   * Where buyers can visit.
+   */
   shopAddress?: string | null;
+  /**
+   * e.g. Mon–Sat, 08:00–16:00.
+   */
   officeHours?: string | null;
+  /**
+   * Links shown in the footer.
+   */
   socials?:
     | {
+        /**
+         * e.g. Instagram.
+         */
         label: string;
+        /**
+         * Full address starting with https://.
+         */
         url: string;
         id?: string | null;
       }[]

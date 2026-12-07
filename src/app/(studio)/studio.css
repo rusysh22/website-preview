@@ -1,0 +1,258 @@
+@import 'tailwindcss';
+
+/*
+ * Muntigunung Studio design tokens. Layout follows the roc_tax workspace
+ * pattern (dark brand navbar, module tiles, header → tabs → sections), coloured
+ * with the Muntigunung palette. Colour carries meaning only
+ * (docs/STUDIO_UI_STANDARDS.md):
+ *   brand  = primary action (maroon)      green  = shown / done / confirmed
+ *   amber  = waiting / in progress        red    = new & needs attention, destructive
+ *   blue   = informational / sent         violet = special roles
+ *   gray   = hidden / closed / neutral
+ * Never hard-code hex values in components: use these tokens.
+ */
+:root {
+  color-scheme: light;
+  --background: #f6f1ea;
+  --surface: #ffffff;
+  --surface-2: #fbf8f3;
+  --foreground: #2a1a18;
+  --muted: #f0e8dd;
+  --muted-foreground: #6b5b57;
+  --subtle-foreground: #8d7d78;
+  --border: #e8dccb;
+  --border-strong: #d6c6b1;
+  --primary: #8b2329;
+  --primary-foreground: #ffffff;
+  --primary-soft: #f8eceb;
+  --gold: #b98a47;
+  --gold-soft: #f6ead6;
+  --ring: #8b2329;
+  --info: #2e5c9e;
+  --info-soft: #ecf2fb;
+  --info-fg: #234a83;
+  --success: #3f7a34;
+  --success-soft: #eef6ea;
+  --success-fg: #2f6227;
+  --warning: #c27a12;
+  --warning-soft: #fdf4e3;
+  --warning-fg: #8f5a0b;
+  --danger: #c0352b;
+  --danger-soft: #fcefed;
+  --danger-fg: #9d2a22;
+  --violet: #6d4bb5;
+  --violet-soft: #f3effb;
+  --violet-fg: #573a97;
+  --navbar: #5c1418;
+  --navbar-foreground: #fbf6ef;
+  --navbar-muted: #e3c3bf;
+  --navbar-hover: #741c21;
+  --overlay: rgb(42 26 24 / 0.45);
+  --shadow-color: 6 30% 13%;
+  --radius: 0.625rem;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --background: #140d0c;
+  --surface: #1d1513;
+  --surface-2: #231a18;
+  --foreground: #f5ece4;
+  --muted: #2b201e;
+  --muted-foreground: #bcaaa3;
+  --subtle-foreground: #93837d;
+  --border: #362926;
+  --border-strong: #4a3a36;
+  --primary: #d25a5f;
+  --primary-foreground: #1d0f0f;
+  --primary-soft: #3a1b1c;
+  --gold: #d7ad6c;
+  --gold-soft: #3a2c17;
+  --ring: #e07a7e;
+  --info: #6f9ee0;
+  --info-soft: #152338;
+  --info-fg: #a9c6f0;
+  --success: #77b46a;
+  --success-soft: #16261a;
+  --success-fg: #a8d79d;
+  --warning: #e3a447;
+  --warning-soft: #33240c;
+  --warning-fg: #f1c886;
+  --danger: #e7695f;
+  --danger-soft: #3a1714;
+  --danger-fg: #f5a59e;
+  --violet: #a58ae4;
+  --violet-soft: #251b3c;
+  --violet-fg: #cbbaf3;
+  --navbar: #0d0807;
+  --navbar-foreground: #f5ece4;
+  --navbar-muted: #b29a94;
+  --navbar-hover: #2a1c1a;
+  --overlay: rgb(0 0 0 / 0.65);
+  --shadow-color: 0 0% 0%;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-gold: var(--gold);
+  --color-gold-soft: var(--gold-soft);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle-foreground: var(--subtle-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ring: var(--ring);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-info-fg: var(--info-fg);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-success-fg: var(--success-fg);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-fg: var(--warning-fg);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-danger-fg: var(--danger-fg);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-violet-fg: var(--violet-fg);
+  --color-navbar: var(--navbar);
+  --color-navbar-foreground: var(--navbar-foreground);
+  --color-navbar-muted: var(--navbar-muted);
+  --color-navbar-hover: var(--navbar-hover);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) - 0.25rem);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 0.25rem);
+  --radius-xl: calc(var(--radius) + 0.5rem);
+  --shadow-xs: 0 1px 2px hsl(var(--shadow-color) / 0.06);
+  --shadow-sm: 0 1px 2px hsl(var(--shadow-color) / 0.06), 0 1px 3px hsl(var(--shadow-color) / 0.08);
+  --shadow-md: 0 4px 12px hsl(var(--shadow-color) / 0.08), 0 1px 3px hsl(var(--shadow-color) / 0.06);
+  --shadow-lg: 0 16px 40px hsl(var(--shadow-color) / 0.16), 0 2px 8px hsl(var(--shadow-color) / 0.08);
+}
+
+@layer base {
+  fieldset {
+    min-width: 0;
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background font-sans text-[0.9375rem] leading-6 text-foreground antialiased;
+  }
+  * {
+    @apply border-border;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.015em;
+  }
+  input,
+  select,
+  textarea,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+  :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  .skip-link {
+    position: fixed;
+    top: -100px;
+    left: 1rem;
+    z-index: 100;
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+  .field-control {
+    @apply block min-h-10 w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm text-foreground shadow-xs transition-colors placeholder:text-subtle-foreground;
+  }
+  .field-control:hover:not(:disabled) {
+    @apply border-foreground/40;
+  }
+  .field-control:focus,
+  .field-control:focus-visible,
+  .field-control[data-open='true'] {
+    @apply border-primary outline-none;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+  }
+  .field-control:disabled,
+  .field-control[aria-readonly='true'] {
+    @apply cursor-not-allowed bg-muted text-muted-foreground shadow-none;
+  }
+  .field-control[aria-invalid='true'] {
+    @apply border-danger;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 18%, transparent);
+  }
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+}
+
+.skeleton {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: none;
+  }
+}
+.animate-pop {
+  animation: pop-in 140ms ease-out;
+}
+.animate-slide {
+  animation: slide-in 180ms ease-out;
+}
+dialog::backdrop {
+  background: var(--overlay);
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .animate-pop,
+  .animate-slide {
+    animation: none;
+  }
+  * {
+    transition-duration: 0ms !important;
+  }
+}

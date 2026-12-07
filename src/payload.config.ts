@@ -1,6 +1,8 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
+import { en } from '@payloadcms/translations/languages/en'
+import { id } from '@payloadcms/translations/languages/id'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -51,6 +53,8 @@ export default buildConfig({
   },
   collections: [Products, Categories, Enterprises, Experiences, Inquiries, Media, Users],
   globals: [HomePage, StoryPage, BusinessPage, SiteSettings],
+  // Admin UI language follows the user's choice; every label in the config is bilingual (src/lib/l10n.ts).
+  i18n: { supportedLanguages: { en, id }, fallbackLanguage: 'en' },
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
