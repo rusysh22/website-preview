@@ -12,7 +12,7 @@ import { Fields } from '../form/fields'
 import { dataFields, findField, initialData, missingRequired, normalize, pathKey, setIn, writable, type Data, type Path, type Refs } from '../form/model'
 import { entityHref } from '../shell/AppShell'
 import type { SEntity, SField } from '../types'
-import { Badge, Button, buttonClass, Card, CardHeader, cx, Notice, Page, Skeleton, Spinner } from '../ui/core'
+import { Badge, Button, buttonClass, Card, CardHeader, cx, Notice, Page, PillButton, PillLabel, pillClass, Skeleton, Spinner } from '../ui/core'
 import { ConfirmDialog, InfoTip, useToast } from '../ui/overlay'
 
 type Loaded = { data: Data; refs: Refs; doc: Doc | null }
@@ -261,38 +261,40 @@ export function RecordForm({ slug, id }: { slug: string; id: string | null }) {
                 {dirty && <span className="text-xs font-medium text-warning">● {t('unsaved')}</span>}
               </div>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
+            {/* Icon pills; the label slides open on hover/focus (UI standard §Record form). */}
+            <div className="flex items-center gap-1.5">
               {liveHref && (
-                <a href={liveHref} target="_blank" rel="noreferrer" className={buttonClass('outline', 'md', 'max-sm:px-2.5')} title={t('openOnWebsite')}>
+                <a href={liveHref} target="_blank" rel="noreferrer" aria-label={t('openOnWebsite')} title={t('openOnWebsite')} className={pillClass('neutral')}>
                   <ExternalLink />
-                  <span className="max-sm:sr-only">{t('openOnWebsite')}</span>
+                  <PillLabel>{t('openOnWebsite')}</PillLabel>
                 </a>
               )}
               {!isNew && entity.kind === 'collection' && can(slug, 'delete') && (
-                <Button variant="dangerGhost" onClick={() => setConfirmDelete(true)} title={t('delete')}>
-                  <Trash2 />
-                  <span className="max-sm:sr-only">{t('delete')}</span>
-                </Button>
+                <PillButton tone="danger" icon={<Trash2 />} label={t('delete')} onClick={() => setConfirmDelete(true)} />
               )}
               {dirty && !isNew && (
-                <Button
-                  variant="ghost"
+                <PillButton
+                  tone="soft"
+                  icon={<Undo2 />}
+                  label={t('discard')}
                   onClick={() => {
                     setData(JSON.parse(snapshot))
                     setPassword('')
                     setErrors({})
                   }}
-                  title={t('discard')}
-                >
-                  <Undo2 />
-                  <span className="max-sm:sr-only">{t('discard')}</span>
-                </Button>
+                />
               )}
               {!readOnly && (
-                <Button type="submit" disabled={saving || (!dirty && !isNew)} title="Ctrl + S">
+                <button
+                  type="submit"
+                  disabled={saving || (!dirty && !isNew)}
+                  aria-label={t('save')}
+                  title={`${t('save')} (Ctrl + S)`}
+                  className={pillClass('primary', 'px-3')}
+                >
                   {saving ? <Spinner /> : <Save />}
-                  {saving ? t('saving') : t('save')}
-                </Button>
+                  <PillLabel open={saving || isNew}>{saving ? t('saving') : t('save')}</PillLabel>
+                </button>
               )}
             </div>
           </div>

@@ -27,6 +27,7 @@ export const Inquiries: CollectionConfig = {
     columns: ['reference', 'type', 'name', 'company', 'status', 'createdAt'],
     filters: ['status', 'type'],
     statusField: 'status',
+    archiveValue: 'closed',
     notesField: 'internalNotes',
     glance: true,
   }),

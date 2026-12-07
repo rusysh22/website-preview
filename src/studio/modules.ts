@@ -84,6 +84,8 @@ export type StudioMeta = {
   statusField?: string
   /** Public website path; `{field}` is replaced with the record value. */
   publicPath?: string
+  /** Value of `statusField` that means "archived" (offers the Archive bulk action). */
+  archiveValue?: string
   /** Long text field the team edits right inside the inbox (e.g. internal notes). */
   notesField?: string
   /** Show on the home "at a glance" panel. */

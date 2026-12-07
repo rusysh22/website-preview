@@ -30,6 +30,21 @@ function levelNames(fields: Field[]): string[] {
   })
 }
 
+function findNamed(fields: Field[], name: string): AnyField | undefined {
+  for (const f of fields as AnyField[]) {
+    if (f.name === name) return f
+    if (typeof f.name !== 'string' && Array.isArray(f.fields)) {
+      const hit = findNamed(f.fields as Field[], name)
+      if (hit) return hit
+    }
+    if (Array.isArray(f.tabs))
+      for (const t of f.tabs as { fields: Field[] }[]) {
+        const hit = findNamed(t.fields, name)
+        if (hit) return hit
+      }
+  }
+}
+
 function checkFields(fields: Field[], where: string, siblings: string[], root: string[]) {
   for (const field of fields) {
     const f = field as AnyField
@@ -88,6 +103,11 @@ function checkMeta(slug: string, custom: Record<string, unknown> | undefined, fi
   for (const key of ['titleField', 'subtitleField', 'imageField', 'statusField', 'notesField'] as const)
     if (!has(meta[key])) fail(slug, `studio.${key} refers to unknown field "${meta[key]}"`)
   for (const key of ['columns', 'filters'] as const) for (const path of meta[key] ?? []) if (!has(path)) fail(slug, `studio.${key} has unknown field "${path}"`)
+  if (meta.archiveValue) {
+    const status = meta.statusField ? findNamed(fields, meta.statusField) : undefined
+    const values = (status?.options as { value: string }[] | undefined)?.map((o) => (typeof o === 'string' ? o : o.value)) ?? []
+    if (!values.includes(meta.archiveValue)) fail(slug, `studio.archiveValue "${meta.archiveValue}" is not an option of studio.statusField`)
+  }
   if (kind === 'global' && meta.view) fail(slug, 'globals always open as a form: remove studio.view')
 }
 

@@ -33,6 +33,7 @@ export const Products: CollectionConfig = {
     columns: ['name', 'code', 'enterprise', 'category', 'status', 'featured'],
     filters: ['enterprise', 'category', 'status', 'featured'],
     statusField: 'status',
+    archiveValue: 'hidden',
     publicPath: '/product/{slug}',
     glance: true,
   }),

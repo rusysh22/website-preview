@@ -41,7 +41,7 @@ export default buildConfig({
     },
     meta: {
       titleSuffix: ' · Muntigunung CMS',
-      icons: [{ rel: 'icon', type: 'image/png', url: '/logo.png' }],
+      icons: [{ rel: 'icon', type: 'image/png', url: '/icon.png' }],
     },
     components: {
       graphics: {

@@ -268,44 +268,72 @@ export function Popover({
   align = 'end',
   width = 240,
   label,
+  role = 'menu',
+  scroll = true,
 }: {
-  trigger: (props: { toggle: () => void; 'aria-expanded': boolean; 'aria-haspopup': 'menu' }) => ReactNode
+  trigger: (props: { toggle: (event: { currentTarget: EventTarget }) => void; 'aria-expanded': boolean; 'aria-haspopup': 'menu' | 'dialog' }) => ReactNode
   children: (close: () => void) => ReactNode
   align?: 'start' | 'end'
   width?: number
   label: string
+  /** `dialog` for panels with form controls (filters), `menu` for action lists. */
+  role?: 'menu' | 'dialog'
+  /** Set false when the panel holds dropdowns that must overflow it. */
+  scroll?: boolean
 }) {
-  const [open, setOpen] = useState(false)
+  const [pos, setPos] = useState<{ top?: number; bottom?: number; left: number } | null>(null)
   const box = useRef<HTMLDivElement>(null)
+  const panel = useRef<HTMLDivElement>(null)
+  const close = useCallback(() => setPos(null), [])
+  // Rendered in a fixed-position portal so tables with overflow (scroll areas) never clip it.
+  // Measured from the clicked trigger at event time (render never reads a ref).
+  const toggle = (event: { currentTarget: EventTarget }) => {
+    if (pos) return setPos(null)
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
+    const w = Math.min(width, window.innerWidth - 16)
+    const left = align === 'end' ? rect.right - w : rect.left
+    const x = Math.max(8, Math.min(left, window.innerWidth - w - 8))
+    // Open upwards when the trigger sits near the bottom (e.g. the floating bulk bar).
+    const below = window.innerHeight - rect.bottom
+    setPos(below < 280 && rect.top > below ? { bottom: window.innerHeight - rect.top + 6, left: x } : { top: rect.bottom + 6, left: x })
+  }
   useEffect(() => {
-    if (!open) return
-    const onDown = (event: MouseEvent) => {
-      if (box.current && !box.current.contains(event.target as Node)) setOpen(false)
-    }
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && setOpen(false)
+    if (!pos) return
+    const inside = (target: EventTarget | null) =>
+      target instanceof Node && (box.current?.contains(target) || panel.current?.contains(target) || (target as Element).closest?.('[data-popover-keep]'))
+    const onDown = (event: MouseEvent) => !inside(event.target) && close()
+    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && close()
+    const onScroll = (event: Event) => !inside(event.target) && close()
     document.addEventListener('mousedown', onDown)
     document.addEventListener('keydown', onKey)
+    window.addEventListener('scroll', onScroll, true)
+    window.addEventListener('resize', close)
     return () => {
       document.removeEventListener('mousedown', onDown)
       document.removeEventListener('keydown', onKey)
+      window.removeEventListener('scroll', onScroll, true)
+      window.removeEventListener('resize', close)
     }
-  }, [open])
+  }, [pos, close])
   return (
-    <div ref={box} className="relative">
-      {trigger({ toggle: () => setOpen((v) => !v), 'aria-expanded': open, 'aria-haspopup': 'menu' })}
-      {open && (
-        <div
-          role="menu"
-          aria-label={label}
-          style={{ width }}
-          className={cx(
-            'animate-pop absolute top-full z-50 mt-1.5 rounded-lg border bg-surface p-1.5 text-foreground shadow-lg',
-            align === 'end' ? 'right-0' : 'left-0',
-          )}
-        >
-          {children(() => setOpen(false))}
-        </div>
-      )}
+    <div ref={box} className="relative inline-flex">
+      {trigger({ toggle, 'aria-expanded': Boolean(pos), 'aria-haspopup': role })}
+      {pos &&
+        createPortal(
+          <div
+            ref={panel}
+            role={role}
+            aria-label={label}
+            style={{ position: 'fixed', top: pos.top, bottom: pos.bottom, left: pos.left, width: Math.min(width, window.innerWidth - 16) }}
+            className={cx(
+              'animate-pop z-[70] rounded-lg border bg-surface p-1.5 text-foreground shadow-lg',
+              scroll && 'scroll-thin max-h-[min(70dvh,32rem)] overflow-y-auto',
+            )}
+          >
+            {children(close)}
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }

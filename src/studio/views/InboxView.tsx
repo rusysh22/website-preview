@@ -12,7 +12,7 @@ import type { SEntity, SField } from '../types'
 import { Badge, Button, buttonClass, Card, cx, EmptyState, Notice, Skeleton, Spinner, toneClasses } from '../ui/core'
 import { Icon } from '../ui/icons'
 import { InfoTip, useToast } from '../ui/overlay'
-import { FilterBar, listWhere, PAGE_SIZE, Pagination, SearchBox, useListParams } from './list-parts'
+import { ActiveFilters, FilterButton, listWhere, PAGE_SIZE, Pagination, SearchBox, useListParams } from './list-parts'
 import { ReadFields } from './ReadFields'
 
 /** Every field, through layouts and groups (the inbox finds reply channels from the config, not by name). */
@@ -79,7 +79,10 @@ export function InboxView({ slug }: { slug: string }) {
         {/* List */}
         <Card className={cx('flex min-h-0 flex-col overflow-hidden', open && 'max-lg:hidden')}>
           <div className="space-y-3 border-b p-3">
-            <SearchBox placeholder={t('searchIn', { entity: L(entity.label.plural).toLowerCase() })} />
+            <div className="flex items-center gap-2">
+              <SearchBox placeholder={t('searchIn', { entity: L(entity.label.plural).toLowerCase() })} />
+              <FilterButton entity={entity} exclude={statusName ? [statusName] : []} />
+            </div>
             {status?.options && statusName && (
               <div role="group" aria-label={L(status.label)} className="scroll-thin -mx-1 flex gap-1 overflow-x-auto px-1 pb-0.5">
                 {[{ value: '', label: t('allValues') }, ...status.options].map((o) => {
@@ -102,7 +105,7 @@ export function InboxView({ slug }: { slug: string }) {
                 })}
               </div>
             )}
-            <FilterBar entity={entity} exclude={statusName ? [statusName] : []} />
+            <ActiveFilters entity={entity} exclude={statusName ? [statusName] : []} />
           </div>
           <div className="scroll-thin min-h-0 flex-1 overflow-y-auto">
             {failed ? (

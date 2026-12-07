@@ -16,7 +16,7 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: 'Muntigunung Studio',
   robots: { index: false, follow: false },
-  icons: { icon: '/logo.png' },
+  icons: { icon: [{ url: '/icon.png', type: 'image/png' }], shortcut: '/favicon.ico', apple: '/icon.png' },
 }
 
 export const viewport: Viewport = { themeColor: '#5c1418' }

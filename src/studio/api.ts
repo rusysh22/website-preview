@@ -60,6 +60,20 @@ export const api = {
   update: (slug: string, id: string | number, data: unknown) =>
     request<{ doc: Doc }>(`/api/${slug}/${id}?depth=1`, json('PATCH', data)).then((r) => r.doc),
   remove: (slug: string, id: string | number) => request<unknown>(`/api/${slug}/${id}`, { method: 'DELETE' }),
+  /** Bulk update / delete by id (one request; Payload answers with the docs it changed and any errors). */
+  updateMany: (slug: string, ids: (string | number)[], data: unknown) =>
+    request<{ docs: Doc[]; errors: unknown[] }>(`/api/${slug}${toQuery({ where: { id: { in: ids } }, depth: 0 })}`, json('PATCH', data)),
+  removeMany: (slug: string, ids: (string | number)[]) =>
+    request<{ docs: Doc[]; errors: unknown[] }>(`/api/${slug}${toQuery({ where: { id: { in: ids } }, depth: 0 })}`, { method: 'DELETE' }),
+  /** Every record matching `where` (paged under the hood), for exports. */
+  findAll: async (slug: string, params: { where?: Where; sort?: string } = {}) => {
+    const docs: Doc[] = []
+    for (let page = 1; ; page++) {
+      const r = await api.find(slug, { ...params, page, limit: 200, depth: 1 })
+      docs.push(...r.docs)
+      if (page >= r.totalPages) return docs
+    }
+  },
   global: (slug: string, depth = 1) => request<Doc>(`/api/globals/${slug}${toQuery({ depth })}`),
   saveGlobal: (slug: string, data: unknown) =>
     request<{ result: Doc }>(`/api/globals/${slug}?depth=1`, json('POST', data)).then((r) => r.result),

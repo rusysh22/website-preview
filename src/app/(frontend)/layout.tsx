@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   title: { default: 'Muntigunung · Handmade in the hills of Bali', template: '%s · Muntigunung' },
   description:
     'Batik, hammocks, whole foods and treks from four community social enterprises in North-East Bali. Build a quote list and send one request.',
-  icons: { icon: '/logo.png' },
+  icons: { icon: [{ url: '/icon.png', type: 'image/png' }], shortcut: '/favicon.ico', apple: '/icon.png' },
   openGraph: { siteName: 'Muntigunung', type: 'website' },
 }
 

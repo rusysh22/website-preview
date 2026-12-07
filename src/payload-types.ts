@@ -567,6 +567,9 @@ export interface Inquiry {
    * What the buyer wrote.
    */
   notes?: string | null;
+  /**
+   * Products and quantities in the quote list.
+   */
   items?:
     | {
         /**
@@ -604,6 +607,9 @@ export interface Inquiry {
         id?: string | null;
       }[]
     | null;
+  /**
+   * What the group asked for.
+   */
   trek?: {
     /**
      * Chosen trek or visit.

@@ -8,7 +8,7 @@ const dirname = path.dirname(__filename)
 
 const nextConfig: NextConfig = {
   images: {
-    localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/logo.png' }],
+    localPatterns: [{ pathname: '/api/media/file/**' }, { pathname: '/logo.png' }, { pathname: '/mark.png' }],
     remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }],
     formats: ['image/avif', 'image/webp'],
   },

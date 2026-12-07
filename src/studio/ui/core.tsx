@@ -52,6 +52,59 @@ export function Button({
   return <button type={type} className={buttonClass(variant, size, className)} {...props} />
 }
 
+/**
+ * Pill action that shows only its icon and slides its label open on hover or
+ * keyboard focus (record header actions). The label stays available to screen
+ * readers and as a tooltip on touch screens.
+ */
+const pillTones = {
+  primary: 'bg-primary text-primary-foreground shadow-xs hover:bg-primary/90',
+  danger: 'border border-danger/40 text-danger hover:border-danger hover:bg-danger-soft',
+  neutral: 'border border-border-strong bg-surface text-foreground hover:bg-muted',
+  soft: 'bg-muted text-foreground hover:bg-border',
+}
+export type PillTone = keyof typeof pillTones
+
+export function pillClass(tone: PillTone = 'neutral', className?: string) {
+  return cx(
+    'group/pill inline-flex h-9 shrink-0 cursor-pointer items-center rounded-full px-2.5 text-sm font-semibold whitespace-nowrap transition-[background-color,border-color,color,padding] duration-200 select-none pointer-coarse:h-11 disabled:pointer-events-none disabled:opacity-45 [&_svg]:size-4 [&_svg]:shrink-0',
+    pillTones[tone],
+    className,
+  )
+}
+
+export function PillLabel({ children, open = false }: { children: ReactNode; open?: boolean }) {
+  return (
+    <span
+      className={cx(
+        'grid transition-[grid-template-columns,opacity,margin] duration-200 ease-out',
+        open
+          ? 'ml-2 grid-cols-[1fr] opacity-100'
+          : 'grid-cols-[0fr] opacity-0 group-hover/pill:ml-2 group-hover/pill:grid-cols-[1fr] group-hover/pill:opacity-100 group-focus-visible/pill:ml-2 group-focus-visible/pill:grid-cols-[1fr] group-focus-visible/pill:opacity-100',
+      )}
+    >
+      <span className="overflow-hidden">{children}</span>
+    </span>
+  )
+}
+
+export function PillButton({
+  tone = 'neutral',
+  icon,
+  label,
+  open,
+  className,
+  type = 'button',
+  ...props
+}: Omit<ComponentProps<'button'>, 'children'> & { tone?: PillTone; icon: ReactNode; label: string; open?: boolean }) {
+  return (
+    <button type={type} aria-label={label} title={label} className={pillClass(tone, className)} {...props}>
+      {icon}
+      <PillLabel open={open}>{label}</PillLabel>
+    </button>
+  )
+}
+
 export function Badge({ tone = 'gray', dot = false, className, children }: { tone?: Tone; dot?: boolean; className?: string; children: ReactNode }) {
   return (
     <span

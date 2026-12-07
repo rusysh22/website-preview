@@ -228,8 +228,8 @@ export function AppShell({ children }: { children: ReactNode }) {
           <LayoutGrid aria-hidden="true" className="size-5" />
         </Link>
         <Link href="/studio" className="hidden items-center gap-2 px-2 sm:flex">
-          <span className="flex size-7 items-center justify-center rounded-md bg-navbar-foreground">
-            <Image src="/logo.png" alt="" width={22} height={22} className="h-5 w-auto" />
+          <span className="flex size-8 items-center justify-center rounded-lg bg-white p-0.5 shadow-xs">
+            <Image src="/mark.png" alt="" width={28} height={28} className="size-7 object-contain" priority />
           </span>
           <span className="text-sm font-bold tracking-tight">
             Muntigunung <span className="font-medium text-navbar-muted">{t('studio')}</span>

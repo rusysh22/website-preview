@@ -39,8 +39,8 @@ export function LoginForm({ initialLocale, next }: { initialLocale: Locale; next
       <div className="w-full max-w-sm space-y-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-10 items-center justify-center rounded-lg bg-navbar">
-              <Image src="/logo.png" alt="" width={28} height={28} className="h-7 w-auto brightness-0 invert" />
+            <span className="flex size-11 items-center justify-center rounded-xl border bg-white p-1 shadow-xs">
+              <Image src="/mark.png" alt="" width={40} height={40} className="size-9 object-contain" priority />
             </span>
             <span className="text-base font-bold">
               Muntigunung <span className="font-medium text-muted-foreground">{t('studio')}</span>
